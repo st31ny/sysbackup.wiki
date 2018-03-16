@@ -76,6 +76,11 @@ $ udevadm info -a /dev/sdb1 | less
 ACTION=="add", SUBSYSTEM=="block", ATTR{partition}=="1", SUBSYSTEMS=="usb", ATTRS{idVendor}=="13fe", ATTRS{idProduct}=="4200", ATTRS{serial}=="01234567890ABCDEF", RUN+="/bin/systemctl --no-block start sysbackup.service"
 ACTION=="remove", SUBSYSTEM=="block", ATTR{partition}=="1", SUBSYSTEMS=="usb", ATTRS{idVendor}=="13fe", ATTRS{idProduct}=="4200", ATTRS{serial}=="01234567890ABCDEF", RUN+="/bin/systemctl stop run-media-backup.mount", RUN+="/sbin/cryptsetup close backup"
 </pre>
+* Disable timed sysbackup: 
+<pre>
+systemctl disable --now sysbackup.timer
+ln -snf /dev/null /etc/systemd/system/sysbackup.timer
+</pre>
 
 # Automatic Snapshots
 
