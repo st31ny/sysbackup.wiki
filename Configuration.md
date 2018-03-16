@@ -103,3 +103,26 @@ ExecStartPre=+-/bin/btrfs subvolume create /run/media/backup/main
 ExecStopPost=+/bin/mkdir -p /run/media/backup/main.snap
 ExecStopPost=+/bin/sh -c "/bin/btrfs subvolume snapshot -r /run/media/backup/main /run/media/backup/main.snap/main.$(date --iso-8601=seconds)"
 </pre>
+
+# Snapshots without Btrfs
+
+## Wanted
+
+For snapshots, I highly recommend using btrfs on the target side (source side doesn't matter) for ease of configuration and efficiency (see last section), but if you want incremental snapshots without using btrfs, rsync can help you.
+
+## How To
+
+The config file `/etc/sysbackup/backup.conf` is simply sourced by `sysbackup`, so we can use some magic here. I haven't tested this setup, so tell me if I got something wrong ;).
+
+* Get latest snapshot:
+<pre>
+existing_snapshots=($(ssh -i "$SSH_ID_FILE" ls /path/to/target/dir))
+latest_snapshot="${existing_snapshots[-1]}"
+</pre>
+* Tell rsync to hard-link to this directory:
+<pre>
+[[ -n "$latest_snapshot" ]] && RSYNC_OPTIONS+=" --link-dest='$latest_snapshot'"
+</pre>
+* Set target path dynamically:
+<pre>
+TARGET="/var/local/backup/backup.$(date --iso-8601=seconds)"
