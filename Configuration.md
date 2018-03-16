@@ -116,7 +116,7 @@ The config file `/etc/sysbackup/backup.conf` is simply sourced by `sysbackup`, s
 
 * Get latest snapshot:
 <pre>
-existing_snapshots=($(ssh -i "$SSH_ID_FILE" ls /path/to/target/dir))
+existing_snapshots=($(ssh -i "$SSH_ID_FILE" find /path/to/target/dir -maxdepth 1 -type d))
 latest_snapshot="${existing_snapshots[-1]}"
 </pre>
 * Tell rsync to hard-link to this directory:
