@@ -76,3 +76,25 @@ $ udevadm info -a /dev/sdb1 | less
 ACTION=="add", SUBSYSTEM=="block", ATTR{partition}=="1", SUBSYSTEMS=="usb", ATTRS{idVendor}=="13fe", ATTRS{idProduct}=="4200", ATTRS{serial}=="01234567890ABCDEF", RUN+="/bin/systemctl --no-block start sysbackup.service"
 ACTION=="remove", SUBSYSTEM=="block", ATTR{partition}=="1", SUBSYSTEMS=="usb", ATTRS{idVendor}=="13fe", ATTRS{idProduct}=="4200", ATTRS{serial}=="01234567890ABCDEF", RUN+="/bin/systemctl stop run-media-backup.mount", RUN+="/sbin/cryptsetup close backup"
 </pre>
+
+# Automatic Snapshots
+
+## Wanted
+
+If you backup to a btrfs (sub)volume, you can automatically create a read-only snapshot after each run of `sysbackup`.
+
+This gives you:
+* High efficiency as in incremental backups (only transfer what has changed)
+* Immediate access to snapshot data (no assembly of full and incremental backups needed)
+* Easy management of snapshots (`btrfs subvolume delete ...`)
+
+### How To
+
+* Edit systemd unit `$ systemctl edit sysbackup.service` and append:
+<pre>
+[Service]
+#User=root
+ExecStartPre=+-/bin/btrfs subvolume create /run/media/backup/main
+ExecStopPost=+/bin/mkdir -p /run/media/backup/main.snap
+ExecStopPost=+/bin/sh -c "/bin/btrfs subvolume snapshot -r /run/media/backup/main /run/media/backup/main.snap/main.$(date --iso-8601=seconds)"
+</pre>
